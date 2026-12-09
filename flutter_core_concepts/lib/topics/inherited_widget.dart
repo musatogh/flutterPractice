@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'inherited_widget_2.dart';
 
 // 1. THE INHERITED WIDGET (Broadcasts data down the widget tree)
 class UserProvider extends InheritedWidget {
@@ -6,7 +7,6 @@ class UserProvider extends InheritedWidget {
 
   const UserProvider({super.key, required this.userName, required super.child});
 
-  // Helper method so any child below can easily read the data
   static UserProvider of(BuildContext context) {
     final UserProvider? result =
         context.dependOnInheritedWidgetOfExactType<UserProvider>();
@@ -14,7 +14,6 @@ class UserProvider extends InheritedWidget {
     return result!;
   }
 
-  // Tells Flutter to rebuild listening children ONLY if userName changed
   @override
   bool updateShouldNotify(UserProvider oldWidget) {
     return userName != oldWidget.userName;
@@ -27,7 +26,6 @@ class InheritedWidgetDemo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Wrap the tree with UserProvider at the top
     return const UserProvider(
       userName: 'Toghrul',
       child: Column(
@@ -38,7 +36,6 @@ class InheritedWidgetDemo extends StatelessWidget {
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           SizedBox(height: 12),
-          // MiddleBox takes NO parameters!
           MiddleBox(),
         ],
       ),
@@ -52,12 +49,12 @@ class MiddleBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return const Card(
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
+          children: [
             Text('Middle Widget (no data passed through me)'),
             SizedBox(height: 8),
             DeepChildWidget(),
@@ -68,22 +65,38 @@ class MiddleBox extends StatelessWidget {
   }
 }
 
-// 4. DEEP CHILD WIDGET (Reads userName directly from context)
+// 4. DEEP CHILD WIDGET (Reads userName & sends it to Screen 2)
 class DeepChildWidget extends StatelessWidget {
   const DeepChildWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // Directly accesses UserProvider above it in the tree
     final String name = UserProvider.of(context).userName;
 
-    return Text(
-      'Deep Child says: Hello, $name!',
-      style: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.bold,
-        color: Colors.blue,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Deep Child says: Hello, $name!',
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Colors.blue,
+          ),
+        ),
+        const SizedBox(height: 12),
+        ElevatedButton(
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => InheritedWidgetSecondScreen(userName: name),
+              ),
+            );
+          },
+          child: const Text('Go to 2nd Screen'),
+        ),
+      ],
     );
   }
 }
