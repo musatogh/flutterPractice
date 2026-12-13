@@ -3,8 +3,7 @@ import 'TransactionResult.dart'; // Make sure this matches your exact filename i
 abstract class BankAccount {
   final String id;
   final String owner;
-  double _balance =
-      0.0; // Initialized to 0.0 so Dart allows assigning inside { ... }
+  double _balance = 0.0;
 
   double get balance => _balance;
 
