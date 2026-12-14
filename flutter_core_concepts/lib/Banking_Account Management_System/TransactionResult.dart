@@ -18,16 +18,17 @@ class InsufficientFunds extends TransactionResult {
 }
 
 class TransactionRejected extends TransactionResult {
-  final double transactAmount;
-  final double balance;
+  final String reason;
 
-  TransactionRejected({required this.transactAmount, required this.balance});
+  TransactionRejected({required this.reason});
 }
 
 String checkTransaction(TransactionResult t) {
   return switch (t) {
-    TransactionResult() => "Yes",
-    InsufficientFunds() => "no",
-    TransactionRejected() => "yesnt",
+    TransactionSuccess(:var amount, :var newBalance) =>
+      "Success: \$${amount.toStringAsFixed(2)} | New balance: \$${newBalance.toStringAsFixed(2)}",
+    InsufficientFunds(:var requestedAmount, :var currentBalance) =>
+      "Insufficient funds: tried \$${requestedAmount.toStringAsFixed(2)}, available \$${currentBalance.toStringAsFixed(2)}",
+    TransactionRejected(:var reason) => "Rejected: $reason",
   };
 }

@@ -1,6 +1,14 @@
 import 'TransactionResult.dart';
 
 abstract class BankAccount {
+  static int _idCounter = 0;
+  static int totalAccounts = 0;
+  static double totalMoney = 0.00;
+  static const String bankName = "Dart Bank";
+  static String generateAccountId() {
+    return "ACC-${++_idCounter}";
+  }
+
   final String id;
   final String owner;
   double _balance = 0.0;
@@ -17,29 +25,32 @@ abstract class BankAccount {
       print("Balance cannot be negative. Initialized to 0.0.");
     } else {
       _balance = balance;
+      totalMoney += _balance;
     }
-  } // <-- Added the missing closing brace for the constructor
-
-  void deposit(double amount) {
+    totalAccounts++;
+  }
+  TransactionResult deposit(double amount) {
     if (amount <= 0) {
-      print("Cant deposit negative amount");
-      return;
+      return TransactionRejected(reason: "Cant return negative amount");
     }
+    totalMoney += amount;
     _balance += amount;
-    print("Amount of \$$amount deposited");
+    return TransactionSuccess(amount: amount, newBalance: _balance);
   }
 
-  void withdraw(double amount) {
+  TransactionResult withdraw(double amount) {
     if (amount <= 0) {
-      print("Withdrawal amount must be positive.");
-      return;
+      return TransactionRejected(reason: "Withdrawal amount must be positive.");
     }
     if (_balance < amount) {
-      print("Insufficient funds.");
-      return;
+      return InsufficientFunds(
+        requestedAmount: amount,
+        currentBalance: _balance,
+      );
     }
+    totalMoney -= amount;
     _balance -= amount;
-    print("Amount of \$$amount withdrawn from account $id.");
+    return TransactionSuccess(amount: amount, newBalance: _balance);
   }
 
   String getAccountInfo() {
@@ -54,12 +65,13 @@ class SavingsAccount extends BankAccount {
     required super.id,
     required super.owner,
     required super.balance,
-    this.interestRate = 0.05,
+    required this.interestRate,
   });
 
-  void addInterest() {
+  // Change 'void' to 'TransactionResult' and add 'return':
+  TransactionResult addInterest() {
     double interest = balance * interestRate;
-    deposit(interest);
+    return deposit(interest);
   }
 }
 
@@ -74,12 +86,13 @@ class CheckingAccount extends BankAccount {
   });
 
   @override
-  void withdraw(double amount) {
+  TransactionResult withdraw(double amount) {
     if (amount > withdrawalLimit) {
-      print("Cannot withdraw more than \$$withdrawalLimit.");
-      return;
+      return TransactionRejected(
+        reason: "Cannot withdraw more than \$$withdrawalLimit.",
+      );
     }
-    super.withdraw(amount);
+    return super.withdraw(amount);
   }
 }
 
@@ -94,8 +107,8 @@ class BusinessAccount extends BankAccount {
   });
 
   @override
-  void withdraw(double amount) {
+  TransactionResult withdraw(double amount) {
     double totalAmount = amount + (amount * transactionFee);
-    super.withdraw(totalAmount);
+    return super.withdraw(totalAmount);
   }
 }
